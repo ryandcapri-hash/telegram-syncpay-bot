@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111116">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Black Hot">
+  <title>Black Hot · Painel</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/admin/icons/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/admin/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/admin/styles.css">
+</head>
+<body>
+  <div class="login-screen" id="loginScreen" hidden>
+    <form class="login-card" id="loginForm">
+      <img class="brand-mark login-logo" src="/admin/images/black-hot-logo.jpg" alt="Emblema Black Hot">
+      <span class="eyebrow">BLACK HOT · PAINEL</span>
+      <h1>Black Hot</h1>
+      <p>Entre com o código do painel. Este aparelho será lembrado por até 30 dias.</p>
+      <label for="accessToken">Código de acesso</label>
+      <input id="accessToken" type="password" autocomplete="off" placeholder="Cole o código de acesso" required>
+      <button class="button primary full" type="submit">Entrar no painel</button>
+      <div class="form-error" id="loginError" role="alert"></div>
+    </form>
+  </div>
+
+  <div class="app-layout" id="appLayout" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#overview" data-nav="overview" aria-label="Black Hot painel">
+        <img class="brand-mark" src="/admin/images/black-hot-logo.jpg" alt="">
+        <span><strong>Black Hot</strong><small>PAINEL</small></span>
+      </a>
+      <div class="workspace-pill"><span class="status-dot"></span> Black Hot · Telegram</div>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a class="nav-item active" href="#overview" data-nav="overview" title="Visão geral"><span>⌂</span> Visão geral</a>
+        <a class="nav-item" href="#funnels" data-nav="funnels" title="Funis"><span>☷</span> Funis</a>
+        <a class="nav-item" href="#funnel" data-nav="funnel" title="Construtor"><span>⌘</span> Construtor</a>
+        <a class="nav-item" href="#performance" data-nav="performance" title="Desempenho"><span>▥</span> Desempenho</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item logout-button" id="logoutButton"><span>↪</span> Sair do painel</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><img class="brand-mark" src="/admin/images/black-hot-logo.jpg" alt=""><strong>Black Hot</strong></div>
+        <div class="breadcrumb">Operação <span>/</span> <strong id="pageTitle">Visão geral</strong></div>
+        <div class="topbar-actions">
+          <span class="live-pill"><i></i> <span id="dataState">Conectando</span></span>
+          <button class="icon-button" id="refreshButton" title="Atualizar dados" aria-label="Atualizar dados">⟳</button>
+          <span class="avatar" id="profileAvatar" aria-label="Perfil atual">R</span>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="page-section" id="overview">
+          <div class="page-heading">
+            <div><span class="eyebrow">RESUMO DA OPERAÇÃO</span><h1>Visão geral</h1><p id="todayLabel">Carregando o dia...</p></div>
+            <button class="button subtle" id="refreshButtonSecondary"><span>⟳</span> Atualizar</button>
+          </div>
+          <div class="notice" id="storageNotice" hidden><span>ⓘ</span><div><strong>Redis não confirmado</strong><p>Sem armazenamento persistente, os números e as alterações do fluxo não ficam salvos entre instâncias.</p></div></div>
+          <div class="notice muted-notice" id="trackingNotice"><span>◷</span><div><strong>Contagem do painel</strong><p>Vendas anteriores não são reconstruídas. O gasto diário em anúncios é informado manualmente. Os perfis mudam saudação, fuso e clima; os números da operação são compartilhados.</p></div></div>
+          <section class="panel jarvis-panel" aria-label="Assistente de voz sem inteligência artificial">
+            <div class="jarvis-copy">
+              <span class="jarvis-orb" aria-hidden="true">◉</span>
+              <div><span class="eyebrow">BLACK HOT · VOZ LOCAL</span><h2 id="greetingTitle">Bom dia</h2><p id="jarvisMessage">Resumo da operação aparecerá aqui.</p></div>
+            </div>
+            <div class="jarvis-controls">
+              <label class="profile-select-label" for="profileSelect">Perfil</label>
+              <select id="profileSelect" aria-label="Selecionar perfil"><option>Carregando perfis…</option></select>
+              <span class="profile-location" id="profileLocation">—</span>
+              <div class="weather-chip"><strong id="weatherTemp">—°</strong><span><span id="weatherCondition">Clima aguardando chave</span><small id="weatherPlace">—</small></span><button class="icon-button" id="weatherRefresh" type="button" title="Atualizar clima" aria-label="Atualizar clima">⟳</button></div>
+              <label class="voice-select-label" for="voiceSelect">Voz instalada no aparelho</label>
+              <select class="voice-select" id="voiceSelect" aria-label="Escolher voz do Jarvis"><option value="">Carregando vozes…</option></select>
+              <small class="voice-help" id="voiceHelp">Escolha uma voz para ouvir a prévia.</small>
+              <label class="voice-toggle"><input id="voiceToggle" type="checkbox"><span>Falar ao entrar e atualizar</span></label>
+              <button class="button subtle compact" id="speakNow" type="button">▶ Ouvir Jarvis</button>
+            </div>
+            <div class="jarvis-attribution">Voz do navegador, sem IA e sem custo por fala. Clima por <a href="https://www.weatherapi.com/" target="_blank" rel="noreferrer">WeatherAPI.com</a>; adicione <code>WEATHERAPI_KEY</code> no Vercel para ativar.</div>
+          </section>
+
+          <div class="metric-grid">
+            <article class="metric-card revenue-card"><div class="metric-top"><span>Faturamento de hoje</span><span class="metric-icon green">R$</span></div><strong class="metric-value" id="todayRevenue">R$ 0,00</strong><div class="metric-foot"><span class="metric-dot green-dot"></span><span>pagamentos confirmados</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Vendas aprovadas</span><span class="metric-icon blue">↗</span></div><strong class="metric-value" id="todayOrders">0</strong><div class="metric-foot"><span>Pix confirmados hoje</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Pix gerados</span><span class="metric-icon violet">▤</span></div><strong class="metric-value" id="todayPix">0</strong><div class="metric-foot"><span>cobranças criadas hoje</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Ticket médio</span><span class="metric-icon amber">⌁</span></div><strong class="metric-value" id="todayAverage">R$ 0,00</strong><div class="metric-foot"><span>por venda aprovada</span></div></article>
+            <article class="metric-card spend-card"><div class="metric-top"><span>Investimento em anúncios</span><span class="metric-icon amber">R$</span></div><div class="spend-entry"><label for="adSpendInput">Hoje</label><input id="adSpendInput" type="number" min="0" max="1000000" step="0.01" value="0.00" inputmode="decimal"><button id="saveSpendButton" class="button subtle compact" type="button">Salvar</button></div><div class="metric-foot"><span>valor informado manualmente</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Resultado após anúncios</span><span class="metric-icon green">±</span></div><strong class="metric-value" id="todayNet">—</strong><div class="metric-foot"><span>estimativa antes de taxas e custos</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>ROI estimado</span><span class="metric-icon violet">%</span></div><strong class="metric-value" id="todayROI">—</strong><div class="metric-foot"><span>(vendas − anúncios) ÷ anúncios</span></div></article>
+          </div>
+
+          <section class="panel admin-notifications" aria-labelledby="notificationPanelTitle">
+            <div class="admin-notification-heading">
+              <div><span class="eyebrow">ALERTAS DA OPERAÇÃO</span><h2 id="notificationPanelTitle">Notificações neste aparelho</h2><p>Pix gerado e venda confirmada, sem expor dados do cliente na tela bloqueada.</p></div>
+              <span class="notification-state" id="notificationPermissionStatus">Desativadas</span>
+            </div>
+            <div class="notification-actions">
+              <button class="button primary compact" id="enableNotificationsButton" type="button">Ativar neste aparelho</button>
+              <button class="button subtle compact" id="disableNotificationsButton" type="button" hidden>Desativar</button>
+              <button class="button subtle compact" id="testNotificationsButton" type="button" disabled>Testar alerta</button>
+              <button class="button subtle compact" id="previewSaleSoundButton" type="button">▶ Ouvir som de venda</button>
+            </div>
+            <p class="notification-status" id="notificationStatus" role="status" aria-live="polite">Ative os alertas separadamente no PC e em cada iPhone.</p>
+            <div class="notification-feed" id="notificationFeed"><div class="notification-empty">Os próximos Pix gerados e pagamentos confirmados aparecerão aqui.</div></div>
+            <p class="notification-install-help">iPhone: no Safari, toque em Compartilhar → Adicionar à Tela de Início; abra pelo ícone e então toque em “Ativar neste aparelho”. No PC, permita notificações quando o navegador perguntar.</p>
+          </section>
+          <audio id="saleNotificationSound" src="/admin/audio/venda.mp3" preload="auto"></audio>
+
+        </section>
+
+        <section class="page-section performance-section" id="performance" hidden>
+          <div class="page-heading">
+            <div><span class="eyebrow">VENDAS E MÍDIA</span><h1>Desempenho</h1><p>Faturamento e investimento no período selecionado.</p></div>
+          </div>
+          <section class="panel chart-panel">
+            <div class="panel-heading chart-heading">
+              <div><span class="eyebrow">VENDAS E MÍDIA</span><h2>Faturamento e investimento</h2><p>Comparação diária no período selecionado</p></div>
+              <div class="range-switch" role="group" aria-label="Período do gráfico">
+                <button data-days="7">7 dias</button><button class="selected" data-days="30">30 dias</button><button data-days="90">90 dias</button>
+              </div>
+            </div>
+            <div class="chart-summary"><div><strong id="periodRevenue">R$ 0,00</strong><span> faturamento</span></div><div><strong id="periodSpend">R$ 0,00</strong><span> anúncios</span></div><div><strong id="periodROI">—</strong><span> ROI estimado</span></div><span class="chart-legend"><i class="revenue-legend"></i> Faturamento <i class="spend-legend"></i> Anúncios</span></div>
+            <div class="chart-wrap"><svg id="revenueChart" viewBox="0 0 900 260" role="img" aria-label="Gráfico de faturamento por dia"></svg></div>
+            <div class="chart-dates"><span id="chartStart">—</span><span id="chartEnd">—</span></div>
+          </section>
+        </section>
+
+        <section class="page-section funnels-section" id="funnels" hidden>
+          <div class="page-heading funnels-heading">
+            <div><span class="eyebrow">BLACK HOT · TELEGRAM</span><h1>Funis</h1><p>Escolha o funil do bot, abra para editar ou altere qual está ativo.</p></div>
+            <div class="funnels-page-actions"><span class="funnel-bot-label" id="funnelBotStatus"><i></i>Conectando bot</span><button class="button primary" id="newFunnelButton" type="button">+ Novo rascunho</button></div>
+          </div>
+          <div class="funnel-list funnel-library-list" id="funnelList" aria-label="Funis disponíveis"></div>
+          <details class="funnel-library-options">
+            <summary>Mais opções do funil selecionado</summary>
+            <div class="funnel-library-tools">
+              <div class="funnel-name-edit"><label for="funnelNameInput">Renomear funil aberto no construtor</label><input id="funnelNameInput" maxlength="60" placeholder="Ex.: Funil 2"><button class="button subtle compact" id="renameFunnelButton" type="button">Salvar nome</button></div>
+              <button class="button subtle compact" id="duplicateFunnelButton" type="button">Duplicar funil aberto</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="page-section flow-section" id="funnel" hidden>
+          <div class="section-heading flow-screen-heading">
+            <div><span class="eyebrow">EDITOR · TELEGRAM</span><h1>Construtor</h1><p class="funnel-current-name" id="funnelCurrentName">Nenhum funil selecionado</p><p id="funnelModeNote">Escolha um funil na lista para editar.</p></div>
+            <div class="flow-heading-actions"><a class="button subtle" href="#funnels" data-nav="funnels">← Funis</a><span class="save-feedback" id="saveFeedback" aria-live="polite"></span><button class="button primary" id="saveFunnelButton">Salvar funil</button></div>
+          </div>
+
+          <div class="flow-workspace">
+            <div class="flow-main-panel panel">
+              <div class="flow-toolbar">
+                <details class="add-node-menu">
+                  <summary>+ Adicionar etapa</summary>
+                  <div class="node-palette" aria-label="Tipos de etapa">
+                    <button class="palette-button" data-add-node="message"><i class="node-symbol message-symbol">▤</i> Mensagem</button>
+                    <button class="palette-button" data-add-node="plans"><i class="node-symbol plans-symbol">☷</i> Planos</button>
+                    <button class="palette-button" data-add-node="offer"><i class="node-symbol offer-symbol">◇</i> Oferta</button>
+                    <button class="palette-button" data-add-node="condition"><i class="node-symbol condition-symbol">⑂</i> Condição</button>
+                    <button class="palette-button" data-add-node="wait"><i class="node-symbol wait-symbol">◷</i> Aguardar</button>
+                    <button class="palette-button" data-add-node="tag"><i class="node-symbol tag-symbol">⌑</i> Etiqueta</button>
+                    <button class="palette-button" data-add-node="payment"><i class="node-symbol payment-symbol">R$</i> Pix</button>
+                    <button class="palette-button" data-add-node="end"><i class="node-symbol end-symbol">◉</i> Fim</button>
+                  </div>
+                </details>
+                <div class="flow-toolbar-actions">
+                  <div class="flow-view-switch" role="group" aria-label="Modo de visualização do funil">
+                    <button class="button subtle compact" type="button" data-flow-view="canvas" aria-pressed="true">Canvas</button>
+                    <button class="button subtle compact" type="button" data-flow-view="simple" aria-pressed="false" title="Mostrar o funil em cartões 2D">Lista 2D</button>
+                  </div>
+                  <div class="canvas-controls" id="canvasControls">
+                    <button class="icon-button" id="zoomOut" aria-label="Diminuir zoom">−</button><span id="zoomLabel">100%</span><button class="icon-button" id="zoomIn" aria-label="Aumentar zoom">+</button><button class="button subtle compact" id="fitCanvas">Enquadrar</button>
+                  </div>
+                </div>
+              </div>
+              <div class="flow-help" id="connectionHint"><span class="help-mark">i</span> Selecione uma etapa para editar · arraste uma saída até outra etapa para conectar · role para aproximar no Canvas.</div>
+              <div class="flow-viewport" id="flowViewport" aria-label="Área visual do funil">
+                <div class="flow-space" id="flowSpace">
+                  <div class="flow-layer" id="flowLayer">
+                    <svg class="flow-edges" id="flowEdges" aria-hidden="true"></svg>
+                    <div class="flow-nodes" id="flowNodes"></div>
+                  </div>
+                </div>
+                <div class="flow-simple-view" id="flowSimple" hidden aria-label="Visão 2D simplificada do funil"></div>
+              </div>
+              <div class="canvas-legend"><span><i class="legend-dot start-dot"></i> Entrada</span><span><i class="legend-dot message-dot"></i> Mensagem</span><span><i class="legend-dot branch-dot"></i> Ramificação</span><span><i class="legend-dot payment-dot"></i> Pagamento</span><span id="nodeCount">0 etapas</span></div>
+            </div>
+
+            <aside class="flow-inspector">
+              <div class="inspector-tabs" role="tablist" aria-label="Painel do funil">
+                <button class="inspector-tab active" type="button" role="tab" aria-selected="true" data-inspector-tab="editor">Editar etapa</button>
+                <button class="inspector-tab" type="button" role="tab" aria-selected="false" data-inspector-tab="simulator">Simular</button>
+                <button class="inspector-tab" type="button" role="tab" aria-selected="false" data-inspector-tab="media">Mídia</button>
+              </div>
+              <section class="panel inspector-panel" id="editorPanel" data-inspector-panel="editor"><div class="empty-editor"><span>⌘</span><h3>Selecione uma etapa</h3><p>Os campos para editar ficam aqui.</p></div></section>
+              <section class="panel simulator-panel" aria-label="Simulação do fluxo no Telegram" data-inspector-panel="simulator" hidden>
+                <div class="simulator-heading"><div><span class="eyebrow">PRÉVIA LOCAL</span><h2>Como aparece no Telegram</h2></div><button class="button subtle compact" id="restartSimulationButton" type="button">Reiniciar</button></div>
+                <div class="telegram-sim">
+                  <div class="telegram-sim-top"><img class="telegram-sim-avatar" src="/admin/icons/icon-192.png" alt=""><span><strong>Black Hot</strong><small>bot · simulação</small></span></div>
+                  <div class="telegram-sim-messages" id="simulatorMessages" aria-live="polite"></div>
+                  <div class="telegram-sim-choices" id="simulatorChoices"></div>
+                  <form class="telegram-sim-reply" id="simulatorReplyForm" hidden><input id="simulatorReplyInput" maxlength="500" placeholder="Resposta de teste"><button class="button primary compact" type="submit">Enviar</button></form>
+                </div>
+                <p class="simulator-note">Prévia do rascunho atual. O botão Pix é só ilustrativo; nenhum pagamento é criado.</p>
+              </section>
+              <section class="panel telegram-media-panel" data-inspector-panel="media" hidden>
+                <div class="telegram-panel-heading"><span class="telegram-icon">➤</span><div><strong>Biblioteca de mídia</strong><small id="telegramMediaStatus">Vincule seu chat privado do Telegram ao painel para enviar arquivos.</small></div></div>
+                <div class="telegram-panel-actions"><button class="button subtle compact" id="connectTelegramButton">Vincular chat</button><button class="button subtle compact" id="disconnectTelegramButton" hidden>Desconectar</button><a class="button link-button compact" id="openTelegramLink" href="#" target="_blank" rel="noreferrer" hidden>Abrir no Telegram ↗</a></div>
+                <p class="media-help">O bot funcionar para clientes é diferente do vínculo de mídia do painel. Clique em “Vincular chat” e envie /start no chat privado aberto pelo link. Depois, envie JPG, PNG, WEBP, GIF ou MP4 de até 2,8 MB; arquivos maiores podem ser enviados nesse chat para copiar o file_id.</p>
+              </section>
+            </aside>
+          </div>
+          <div class="flow-footnote">Rascunhos só entram no bot quando ativados. A simulação não cria Pix nem altera pedidos.</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="flow-mode-dialog" id="flowModeDialog" aria-labelledby="flowModeDialogTitle">
+    <div class="flow-mode-dialog-card">
+      <button class="flow-mode-close" type="button" id="closeFlowModeDialog" aria-label="Fechar">×</button>
+      <span class="eyebrow">SELEÇÃO DO FUNIL</span>
+      <h2 id="flowModeDialogTitle">Qual modo será principal?</h2>
+      <p class="flow-mode-dialog-description"><strong id="flowModeFunnelName"></strong><br>Escolha como este funil deve abrir quando você o selecionar.</p>
+      <div class="flow-mode-choice-list" role="group" aria-label="Modo principal do funil">
+        <button class="flow-mode-choice" type="button" data-primary-flow-mode="canvas" aria-pressed="false">
+          <span class="flow-mode-choice-icon">⌘</span><span><strong>Canvas</strong><small>Mapa visual para organizar e personalizar caminhos.</small></span><span class="flow-mode-radio"></span>
+        </button>
+        <button class="flow-mode-choice" type="button" data-primary-flow-mode="simple" aria-pressed="false">
+          <span class="flow-mode-choice-icon">☷</span><span><strong>Lista 2D</strong><small>Etapas em uma sequência simples, sem editar conexões.</small></span><span class="flow-mode-radio"></span>
+        </button>
+      </div>
+      <p class="flow-mode-footnote">A escolha fica salva como modo principal deste funil neste navegador. Você pode alterá-la depois.</p>
+      <div class="flow-mode-dialog-actions"><button class="button subtle" type="button" id="cancelFlowModeDialog">Cancelar</button><button class="button primary" type="button" id="confirmFlowModeDialog">Usar como principal e abrir</button></div>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="mediaFileInput" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4" hidden>
+  <script src="/admin/app.js" defer></script>
+</body>
+</html>

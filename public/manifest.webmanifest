@@ -1,0 +1,31 @@
+{
+  "id": "/admin",
+  "name": "Black Hot · Painel",
+  "short_name": "Black Hot",
+  "description": "Painel administrativo Black Hot",
+  "start_url": "/admin#overview",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111116",
+  "theme_color": "#111116",
+  "icons": [
+    {
+      "src": "/admin/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/admin/images/black-hot-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/admin/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
